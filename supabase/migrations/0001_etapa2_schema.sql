@@ -10,13 +10,13 @@ create extension if not exists pgcrypto;
 -- 1. Configuração e administradores
 -- ---------------------------------------------------------------------
 
--- E-mails que entram como TREINADOR/ADMIN. Troque/adicione o e-mail real do
--- treinador: o login é por link/código enviado ao e-mail, então o endereço
--- precisa receber mensagens (adm@adm.com não recebe e-mail de verdade).
+-- E-mails que entram como TREINADOR/ADMIN. O login é por código/link enviado
+-- ao e-mail, então o endereço precisa receber mensagens. Para trocar, veja o
+-- README (seção "Trocar o e-mail do treinador").
 create table public.admin_emails (
   email text primary key check (email = lower(email))
 );
-insert into public.admin_emails (email) values ('adm@adm.com');
+insert into public.admin_emails (email) values ('caiocmzs@gmail.com');
 
 -- Configurações gerais (uma linha só). Tudo que o briefing deixou em aberto
 -- fica aqui, editável pelo treinador.
@@ -57,7 +57,7 @@ create table public.profiles (
 
 -- Idade calculada (nunca armazenada)
 create or replace function public.idade(p_nascimento date)
-returns int language sql immutable as $$
+returns int language sql immutable set search_path = '' as $$
   select case when p_nascimento is null then null
               else extract(year from age(current_date, p_nascimento))::int end
 $$;
@@ -562,10 +562,24 @@ create policy "exercicios_admin" on storage.objects for all to authenticated
 --   * Alertas de vencimento de plano: todo dia às 8h (Brasília = 11h UTC).
 --   Ative a extensão pg_cron em Database > Extensions antes desta parte.
 -- ---------------------------------------------------------------------
-create extension if not exists pg_cron;
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
 
 select cron.schedule('thz-alertas-planos', '0 11 * * *', $$ select public.gerar_alertas_planos(); $$);
 
 -- Rede de segurança: remove do banco mensagens com mais de 48h mesmo se a rota falhar
 select cron.schedule('thz-chat-backstop', '30 * * * *',
   $$ delete from public.chat_mensagens where expira_em < now() - interval '24 hours'; $$);
+
+-- ---------------------------------------------------------------------
+-- 14. Permissões das funções (funções internas fora da API pública)
+-- ---------------------------------------------------------------------
+revoke execute on function public.gerar_alertas_planos() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.tg_checkin_alerta() from public, anon, authenticated;
+revoke execute on function public.tg_chat_video_alerta() from public, anon, authenticated;
+revoke execute on function public.tg_profiles_protege() from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.plano_bloqueado(uuid) from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.plano_bloqueado(uuid) to authenticated;

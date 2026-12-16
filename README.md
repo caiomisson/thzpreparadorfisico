@@ -35,8 +35,7 @@ src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de
 
 1. **Supabase** → crie um projeto (região São Paulo). Em *SQL Editor*, cole e rode `0001_etapa2_schema.sql`.
    - Antes, em *Database › Extensions*, ative **pg_cron** e **pg_net**.
-   - Troque `adm@adm.com` pelo e-mail real do treinador:
-     `insert into admin_emails values ('seu@email.com');`
+   - O e-mail do treinador já vem configurado (ver "Trocar o e-mail do treinador").
    - *Authentication › Sign In / Providers › Email*: deixe ativo. *Authentication › URL Configuration*:
      Site URL = `https://thzpreparadorfisico.vercel.app`, e adicione `https://thzpreparadorfisico.vercel.app/**` em Redirect URLs.
    - *Authentication › Emails › Magic Link*: inclua `{{ .Token }}` no texto para o aluno também poder digitar o código.
@@ -47,6 +46,23 @@ src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de
 
 > Planos gratuitos: o Supabase Free pausa projetos sem atividade por 1 semana; a Vercel Hobby é para uso não comercial.
 > Para operar com alunos pagantes, migre a Vercel para o plano Pro.
+
+## Trocar o e-mail do treinador
+
+O jeito mais fácil: peça ao Claude ("troque o e-mail do treinador para X") — ele faz isso pelo conector do Supabase.
+Para fazer sozinho, no Supabase › SQL Editor:
+
+```sql
+-- 1) autoriza o novo e-mail como treinador
+insert into admin_emails values ('novo@email.com');
+-- 2) se o novo e-mail ainda não tem conta, basta entrar em /login com ele: a conta nasce como treinador.
+--    se ele já existia como aluno, promova:
+update profiles set role = 'admin' where email = 'novo@email.com';
+-- 3) remova o e-mail antigo
+delete from admin_emails where email = 'caiocmzs@gmail.com';
+update profiles set role = 'aluno' where email = 'caiocmzs@gmail.com';
+-- (ou apague o usuário antigo em Authentication › Users)
+```
 
 ## Desenvolvimento
 
