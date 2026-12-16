@@ -1,0 +1,14 @@
+import { requireAdmin } from "@/lib/auth";
+import { AdminTitle } from "@/components/admin/ui";
+import { NovoAlunoForm } from "./form";
+
+export default async function NovoAluno() {
+  await requireAdmin();
+  return (
+    <>
+      <AdminTitle>Novo aluno</AdminTitle>
+      <p className="-mt-3 text-sm text-sub">Preencha após a entrevista. O aluno entra só com o e-mail — sem senha.</p>
+      <NovoAlunoForm />
+    </>
+  );
+}

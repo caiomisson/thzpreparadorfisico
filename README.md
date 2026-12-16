@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# THZ - Preparador Físico
 
-## Getting Started
+Web App (PWA) da assessoria **THZ - Preparador Físico**: app mobile-first do aluno + painel desktop do treinador.
+Musculação, Corrida e Mobilidade. Tema claro por padrão; cada usuário pode escolher o escuro no Perfil.
 
-First, run the development server:
+- **Frontend:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Lucide + Recharts
+- **Backend:** Supabase (Postgres, Auth por e-mail sem senha, Storage)
+- **Hospedagem:** Vercel — `https://thzpreparadorfisico.vercel.app`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Estrutura
+
+```
+supabase/migrations/0001_etapa2_schema.sql   tabelas, RLS, triggers, buckets, agendamentos
+supabase/migrations/0002_cron_limpeza.sql    limpeza horária do chat (rodar após o deploy)
+src/proxy.ts                                 sessão + proteção das rotas
+src/app/login                                login por código/link no e-mail
+src/app/(aluno)/                             Home, Treinos, Progresso, Perfil, Chat (4 abas + botão flutuante)
+src/app/admin/                               Alunos, Planos, Prescrição, Exercícios, Finanças, Alertas
+src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de 24h
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Regras implementadas no banco (Etapa 2)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Papéis:** quem entra com um e-mail da tabela `admin_emails` vira treinador; os demais são alunos.
+  Alunos só conseguem entrar se o treinador já os cadastrou.
+- **Idade** calculada da data de nascimento; **peso** com histórico (`peso_historico`, aluno ou treinador).
+- **Metas/competições** criadas pelo aluno → contagem regressiva na Home.
+- **Planos:** valor livre (inclusive R$ 0), vencimento, status calculado (ativo, gratuito, a vencer, vencido, bloqueado).
+  O sistema só avisa; **o bloqueio é manual**, feito pelo treinador. Plano bloqueado esconde os treinos.
+- **Check-in** (sono, energia, fadiga de 1 a 5): abaixo do limite configurável → alerta urgente "reavaliar hoje".
+- **Chat:** vídeo de no máximo 15 s; mensagens somem da tela 24 h após o envio e são apagadas (banco + Storage) de hora em hora.
+- **RLS:** cada aluno só vê os próprios dados; o treinador vê tudo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Colocar no ar (uma vez)
 
-## Learn More
+1. **Supabase** → crie um projeto (região São Paulo). Em *SQL Editor*, cole e rode `0001_etapa2_schema.sql`.
+   - Antes, em *Database › Extensions*, ative **pg_cron** e **pg_net**.
+   - Troque `adm@adm.com` pelo e-mail real do treinador:
+     `insert into admin_emails values ('seu@email.com');`
+   - *Authentication › Sign In / Providers › Email*: deixe ativo. *Authentication › URL Configuration*:
+     Site URL = `https://thzpreparadorfisico.vercel.app`, e adicione `https://thzpreparadorfisico.vercel.app/**` em Redirect URLs.
+   - *Authentication › Emails › Magic Link*: inclua `{{ .Token }}` no texto para o aluno também poder digitar o código.
+2. **Vercel** → projeto `thzpreparadorfisico`, em *Settings › Environment Variables* adicione as 4 variáveis de `.env.example`
+   (valores em Supabase › Project Settings › API). Faça *Redeploy*.
+3. **Limpeza do chat** → no SQL Editor rode `0002_cron_limpeza.sql` com a URL do site e o mesmo `CRON_SECRET`.
+4. Entre em `/login` com o e-mail do treinador e cadastre o primeiro aluno em **Novo aluno**.
 
-To learn more about Next.js, take a look at the following resources:
+> Planos gratuitos: o Supabase Free pausa projetos sem atividade por 1 semana; a Vercel Hobby é para uso não comercial.
+> Para operar com alunos pagantes, migre a Vercel para o plano Pro.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Desenvolvimento
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cp .env.example .env.local   # preencha
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+## Próximas etapas
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Etapa 3:** execução dos treinos, PSE, gráficos do Progresso, chat com vídeo.
+- **Etapa 4:** prescrição por blocos, banco de exercícios, e-mail/push dos alertas.
+- **Etapa 5:** PWA completo (offline/instalação), calendário `.ics`, Strava/Garmin.
