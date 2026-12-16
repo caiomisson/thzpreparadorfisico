@@ -4,7 +4,7 @@ Web App (PWA) da assessoria **THZ - Preparador Físico**: app mobile-first do al
 Musculação, Corrida e Mobilidade. Tema claro por padrão; cada usuário pode escolher o escuro no Perfil.
 
 - **Frontend:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Lucide + Recharts
-- **Backend:** Supabase (Postgres, Auth por e-mail sem senha, Storage)
+- **Backend:** Supabase (Postgres, Auth, Storage)
 - **Hospedagem:** Vercel — `https://thzpreparadorfisico.vercel.app`
 
 ## Estrutura
@@ -21,8 +21,8 @@ src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de
 
 ## Regras implementadas no banco (Etapa 2)
 
-- **Papéis:** quem entra com um e-mail da tabela `admin_emails` vira treinador; os demais são alunos.
-  Alunos só conseguem entrar se o treinador já os cadastrou.
+- **Login:** o aluno entra digitando só o e-mail que o treinador cadastrou (sem senha, sem código, sem e-mail de confirmação).
+  O treinador entra com e-mail + senha. E-mails da tabela `admin_emails` são treinadores; os demais são alunos.
 - **Idade** calculada da data de nascimento; **peso** com histórico (`peso_historico`, aluno ou treinador).
 - **Metas/competições** criadas pelo aluno → contagem regressiva na Home.
 - **Planos:** valor livre (inclusive R$ 0), vencimento, status calculado (ativo, gratuito, a vencer, vencido, bloqueado).
@@ -38,11 +38,11 @@ src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de
    - O e-mail do treinador já vem configurado (ver "Trocar o e-mail do treinador").
    - *Authentication › Sign In / Providers › Email*: deixe ativo. *Authentication › URL Configuration*:
      Site URL = `https://thzpreparadorfisico.vercel.app`, e adicione `https://thzpreparadorfisico.vercel.app/**` em Redirect URLs.
-   - *Authentication › Emails › Magic Link*: inclua `{{ .Token }}` no texto para o aluno também poder digitar o código.
+   - *Authentication › Users › Add user › Create new user*: crie o treinador com e-mail + senha e marque *Auto Confirm User*.
 2. **Vercel** → projeto `thzpreparadorfisico`, em *Settings › Environment Variables* adicione as 4 variáveis de `.env.example`
    (valores em Supabase › Project Settings › API). Faça *Redeploy*.
 3. **Limpeza do chat** → no SQL Editor rode `0002_cron_limpeza.sql` com a URL do site e o mesmo `CRON_SECRET`.
-4. Entre em `/login` com o e-mail do treinador e cadastre o primeiro aluno em **Novo aluno**.
+4. Entre em `/login` com o e-mail e a senha do treinador e cadastre o primeiro aluno em **Novo aluno**.
 
 > Planos gratuitos: o Supabase Free pausa projetos sem atividade por 1 semana; a Vercel Hobby é para uso não comercial.
 > Para operar com alunos pagantes, migre a Vercel para o plano Pro.
@@ -55,7 +55,7 @@ Para fazer sozinho, no Supabase › SQL Editor:
 ```sql
 -- 1) autoriza o novo e-mail como treinador
 insert into admin_emails values ('novo@email.com');
--- 2) se o novo e-mail ainda não tem conta, basta entrar em /login com ele: a conta nasce como treinador.
+-- 2) crie a conta em Authentication › Users › Add user (e-mail + senha, Auto Confirm).
 --    se ele já existia como aluno, promova:
 update profiles set role = 'admin' where email = 'novo@email.com';
 -- 3) remova o e-mail antigo

@@ -8,7 +8,7 @@ export default function LoginPage() {
         <Image src="/logo-thz.png" alt="THZ - Preparador Físico" width={96} height={96} className="rounded-3xl" priority />
         <div>
           <h1 className="thz-title text-3xl">Entrar</h1>
-          <p className="mt-1 text-sm text-sub">Sem senha: você recebe um código no seu e-mail.</p>
+          <p className="mt-1 text-sm text-sub">Use o e-mail que o seu treinador cadastrou.</p>
         </div>
       </div>
       <LoginForm />
