@@ -16,7 +16,7 @@ create extension if not exists pgcrypto;
 create table public.admin_emails (
   email text primary key check (email = lower(email))
 );
-insert into public.admin_emails (email) values ('caiocmzs@gmail.com');
+insert into public.admin_emails (email) values ('adm@adm.com');
 
 -- Configurações gerais (uma linha só). Tudo que o briefing deixou em aberto
 -- fica aqui, editável pelo treinador.

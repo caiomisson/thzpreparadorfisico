@@ -70,8 +70,8 @@ insert into admin_emails values ('novo@email.com');
 --    se ele já existia como aluno, promova:
 update profiles set role = 'admin' where email = 'novo@email.com';
 -- 3) remova o e-mail antigo
-delete from admin_emails where email = 'caiocmzs@gmail.com';
-update profiles set role = 'aluno' where email = 'caiocmzs@gmail.com';
+delete from admin_emails where email = 'adm@adm.com';
+update profiles set role = 'aluno' where email = 'adm@adm.com';
 -- (ou apague o usuário antigo em Authentication › Users)
 ```
 
