@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ClipboardList, CreditCard, Film, LogOut, Users, Wallet } from "lucide-react";
+import { Bell, ClipboardList, MessageCircle, CreditCard, Film, LogOut, Users, Wallet } from "lucide-react";
 
 const ITENS = [
   { href: "/admin", label: "Alunos", Icon: Users, exato: true },
@@ -10,6 +10,7 @@ const ITENS = [
   { href: "/admin/prescricao", label: "Prescrição/Treinos", Icon: ClipboardList },
   { href: "/admin/exercicios", label: "Exercícios/Vídeos", Icon: Film },
   { href: "/admin/financas", label: "Finanças", Icon: Wallet },
+  { href: "/admin/chat", label: "Chat", Icon: MessageCircle },
   { href: "/admin/alertas", label: "Alertas", Icon: Bell },
 ];
 

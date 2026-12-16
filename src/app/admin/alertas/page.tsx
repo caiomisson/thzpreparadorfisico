@@ -43,6 +43,7 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2"><b>{a.titulo}</b><span className={`text-xs font-semibold ${i.cls}`}>● {i.tag}</span></p>
                 <p className="text-sm text-sub">{a.detalhe}</p>
+                {a.tipo === "video_chat" && <Link href={`/admin/chat/${a.aluno_id}`} className="text-sm font-semibold text-lime-ink">Abrir conversa</Link>}
               </div>
               <form action={marcarLido}><input type="hidden" name="id" value={a.id} />
                 <button className="h-10 rounded-full bg-raised px-4 text-sm font-semibold">Marcar como visto</button></form>
