@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { Pencil, Plus } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { Tag, type Modalidade } from "@/components/ui";
 import { AdminTitle, BotaoLink, Kpi, StatusPlano, td, th } from "@/components/admin/ui";
@@ -37,7 +38,7 @@ export default async function AdminAlunos() {
               const p = plano.get(a.id); const c = ultimo.get(a.id);
               return (
                 <tr key={a.id}>
-                  <td className={td}><p className="font-semibold">{a.nome || "—"}</p><p className="text-xs text-sub">{a.email}</p></td>
+                  <td className={td}><Link href={`/admin/alunos/${a.id}`} className="group flex items-center gap-2"><span><span className="block font-semibold group-hover:underline">{a.nome || "—"}</span><span className="text-xs text-sub">{a.email}</span></span><Pencil size={14} className="text-sub" aria-label="Editar" /></Link></td>
                   <td className={td}><div className="flex flex-wrap gap-1.5">{a.modalidades.map((m: string) => <Tag key={m} mod={m as Modalidade} />)}</div></td>
                   <td className={td}>{p ? `${p.plano_nome} · ${brl(Number(p.valor))}` : "—"}</td>
                   <td className={td}><StatusPlano status={p?.status} /></td>
