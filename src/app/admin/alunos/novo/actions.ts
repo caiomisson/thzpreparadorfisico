@@ -19,7 +19,8 @@ export async function criarAluno(_: EstadoAluno, f: FormData): Promise<EstadoAlu
     return { erro: /already|registered|exists/i.test(error?.message ?? "") ? "Já existe um cadastro com este e-mail." : "Não foi possível criar o aluno." };
   }
   const id = criado.user.id;
-  const { email: _e, ...resto } = dados;
+  const { email, ...resto } = dados;
+  void email;
   const { error: e2 } = await admin.from("profiles").update(resto).eq("id", id);
   if (e2) return { erro: "Aluno criado, mas houve erro ao salvar os dados. Abra o cadastro para corrigir." };
   if (peso) await admin.from("peso_historico").insert({ aluno_id: id, peso_kg: peso });

@@ -38,3 +38,32 @@ export async function registrarTreino(treinoId: string, _: EstadoRegistro, f: Fo
   revalidatePath(`/treinos/${treinoId}`); revalidatePath("/inicio"); revalidatePath("/treinos");
   return { ok: true };
 }
+
+/** Garante a execução (em andamento) do treino e devolve o id. */
+async function execucaoDe(treinoId: string) {
+  const supabase = await createClient();
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return { supabase, id: null as string | null };
+  const { data: ex } = await supabase.from("execucoes").select("id").eq("treino_id", treinoId).maybeSingle();
+  if (ex) return { supabase, id: ex.id as string };
+  const { data: novo } = await supabase.from("execucoes").insert({ treino_id: treinoId, aluno_id: u.user.id, progresso: 0 }).select("id").single();
+  return { supabase, id: (novo?.id as string) ?? null };
+}
+
+export async function registrarSerie(treinoId: string, itemId: string, serie: number, reps: number | null, cargaKg: number | null, concluida: boolean, progresso: number) {
+  const { supabase, id } = await execucaoDe(treinoId);
+  if (!id) return { ok: false };
+  if (concluida) {
+    await supabase.from("series_registradas").upsert({ execucao_id: id, item_id: itemId, serie, reps, carga_kg: cargaKg, concluida: true },
+      { onConflict: "execucao_id,item_id,serie" });
+  } else {
+    await supabase.from("series_registradas").delete().eq("execucao_id", id).eq("item_id", itemId).eq("serie", serie);
+  }
+  await supabase.from("execucoes").update({ progresso: Math.min(100, Math.round(progresso)) }).eq("id", id);
+  return { ok: true };
+}
+
+export async function salvarProgresso(treinoId: string, progresso: number) {
+  const { supabase, id } = await execucaoDe(treinoId);
+  if (id) await supabase.from("execucoes").update({ progresso: Math.min(100, Math.round(progresso)) }).eq("id", id);
+}

@@ -7,8 +7,8 @@ type Inicial = { km_real?: number | null; min_reais?: number | null; fc_media?: 
   esforco?: number | null; recuperacao?: number | null; comentario?: string | null };
 const campo = "h-11 w-full rounded-lg border border-line bg-bg px-3 text-center text-base font-semibold outline-none focus:border-lime-ink";
 
-export function RegistroTreino({ acao, escala, corrida, inicial }: {
-  acao: (e: EstadoRegistro, f: FormData) => Promise<EstadoRegistro>; escala: Escala; corrida: boolean; inicial?: Inicial | null;
+export function RegistroTreino({ acao, escala, corrida, comEsforco, inicial }: {
+  acao: (e: EstadoRegistro, f: FormData) => Promise<EstadoRegistro>; escala: Escala; corrida: boolean; comEsforco: boolean; inicial?: Inicial | null;
 }) {
   const [estado, enviar, enviando] = useActionState(acao, {} as EstadoRegistro);
   const [esf, setEsf] = useState<number | null>(inicial?.esforco ?? null);
@@ -18,7 +18,7 @@ export function RegistroTreino({ acao, escala, corrida, inicial }: {
   const min = inicial?.min_reais != null ? `${Math.floor(inicial.min_reais)}:${String(Math.round((inicial.min_reais % 1) * 60)).padStart(2, "0")}` : "";
   return (
     <form action={enviar} className="flex flex-col gap-4 rounded-[20px] bg-surface p-5">
-      <h2 className="thz-title text-[22px]">{inicial ? "Seu registro" : corrida ? "Registrar treino" : "Como você está hoje?"}</h2>
+      <h2 className="thz-title text-[22px]">{inicial ? "Seu registro" : comEsforco ? "Finalizar treino" : "Como você está hoje?"}</h2>
       {corrida && (
         <div className="grid grid-cols-2 gap-3">
           {[["km_real", "Km real", inicial?.km_real], ["min_reais", "Tempo (min ou mm:ss)", min], ["fc_media", "FC média", inicial?.fc_media], ["fc_pico", "FC pico", inicial?.fc_pico]].map(([n, l, v]) => (
@@ -29,7 +29,7 @@ export function RegistroTreino({ acao, escala, corrida, inicial }: {
           ))}
         </div>
       )}
-      {corrida && (
+      {comEsforco && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 flex w-full justify-between text-sm font-semibold">
             <span>Esforço da sessão · {e.nome}</span>
