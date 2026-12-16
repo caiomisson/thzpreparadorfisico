@@ -31,6 +31,17 @@ src/app/api/cron/limpar-chat                 apaga vídeos/mensagens com mais de
 - **Chat:** vídeo de no máximo 15 s; mensagens somem da tela 24 h após o envio e são apagadas (banco + Storage) de hora em hora.
 - **RLS:** cada aluno só vê os próprios dados; o treinador vê tudo.
 
+## Prescrição de corrida (Etapa 4 · parte 1)
+
+- **Ciclo** (ex.: Meia Maratona 2027) → **blocos** de 1 a 4 semanas com fase → **treinos por dia** (vários por dia, descanso ou leve).
+- **Testes de corrida** por aluno: o pace de cada treino vem do teste mais recente até a data do treino,
+  convertido para 3 km (`tempo × (3000/distância)^1,06`). Cadastrou um teste novo, os ritmos seguintes se atualizam.
+- **Estímulos** (Leve, Limiar, Intervalado curto…) são faixas em % da velocidade de referência (`estimulos_corrida`).
+- **Zonas de FC** por Karvonen (FC repouso e pico do aluno).
+- **Sessão estruturada**: aquecimento, estímulos, pausas, desaquecimento; o km total é calculado.
+- **Escala de esforço por aluno**: PSE 1–10 ou Borg 6–20. O aluno registra km, tempo, FC média/pico, esforço e recuperação.
+- `supabase/migrations/0003_corrida_ciclos.sql` cria essa estrutura.
+
 ## Colocar no ar (uma vez)
 
 1. **Supabase** → crie um projeto (região São Paulo). Em *SQL Editor*, cole e rode `0001_etapa2_schema.sql`.

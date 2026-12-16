@@ -13,7 +13,7 @@ export default async function Inicio() {
     supabase.from("metas").select("titulo,data").eq("aluno_id", perfil.id).eq("ativa", true)
       .gte("data", dia).order("data").limit(1).maybeSingle(),
     supabase.from("checkins").select("*").eq("aluno_id", perfil.id).eq("data", dia).maybeSingle(),
-    supabase.from("treinos").select("id,modalidade,titulo,duracao_min,execucoes(progresso,concluido_em)")
+    supabase.from("treinos").select("id,modalidade,titulo,duracao_min,km_planejado,execucoes(progresso,concluido_em)")
       .eq("aluno_id", perfil.id).eq("data", dia).order("ordem"),
   ]);
   const primeiroNome = perfil.nome.split(" ")[0] || "atleta";
@@ -74,7 +74,7 @@ export default async function Inicio() {
               <div className="flex min-w-0 flex-col gap-1">
                 <Tag mod={t.modalidade as Modalidade} />
                 <span className="font-[family-name:var(--font-display)] text-xl font-bold">{t.titulo}</span>
-                {t.duracao_min && <span className="text-[13px] text-sub">{t.duracao_min} min</span>}
+                <span className="text-[13px] text-sub">{[t.km_planejado ? `${Number(t.km_planejado).toLocaleString("pt-BR")} km` : null, t.duracao_min ? `${t.duracao_min} min` : null].filter(Boolean).join(" · ")}</span>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised">
                   <div className="h-full rounded-full bg-lime" style={{ width: `${pct}%` }} />
                 </div>

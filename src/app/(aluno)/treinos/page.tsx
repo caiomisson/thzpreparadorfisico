@@ -12,7 +12,7 @@ export default async function Treinos({ searchParams }: { searchParams: Promise<
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.dia ?? "") ? sp.dia! : hoje();
   const semana = semanaDe(dia);
   const { data: treinos } = await supabase.from("treinos")
-    .select("id,data,modalidade,titulo,duracao_min,ordem")
+    .select("id,data,modalidade,titulo,duracao_min,ordem,km_planejado,metodo")
     .eq("aluno_id", perfil.id).gte("data", semana[0]).lte("data", semana[6]).order("ordem");
   const doDia = (treinos ?? []).filter((t) => t.data === dia);
 
@@ -44,7 +44,7 @@ export default async function Treinos({ searchParams }: { searchParams: Promise<
           <Link key={t.id} href={`/treinos/${t.id}`} className="flex flex-col gap-1 rounded-[20px] bg-surface p-4">
             <Tag mod={t.modalidade as Modalidade} />
             <span className="font-[family-name:var(--font-display)] text-xl font-bold">{t.titulo}</span>
-            {t.duracao_min && <span className="text-[13px] text-sub">{t.duracao_min} min</span>}
+            <span className="text-[13px] text-sub">{[t.km_planejado ? `${Number(t.km_planejado).toLocaleString("pt-BR")} km` : null, t.duracao_min ? `${t.duracao_min} min` : null, t.modalidade !== "descanso" ? t.metodo : null].filter(Boolean).join(" · ")}</span>
           </Link>
         ))}
       </div>
