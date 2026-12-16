@@ -27,8 +27,8 @@ export async function proxy(request: NextRequest) {
   });
 
   // Renova a sessão e descobre se há usuário logado
-  const { data } = await supabase.auth.getUser();
-  const logado = !!data.user;
+  const { data } = await supabase.auth.getClaims();
+  const logado = !!data?.claims?.sub;
   const publica = PUBLICAS.some((p) => pathname.startsWith(p));
 
   if (!logado && !publica) {

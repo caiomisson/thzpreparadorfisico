@@ -4,7 +4,7 @@ import { ESCALAS, rotuloEsforco, type Escala } from "@/lib/ritmos";
 import type { EstadoRegistro } from "./actions";
 
 type Inicial = { km_real?: number | null; min_reais?: number | null; fc_media?: number | null; fc_pico?: number | null;
-  esforco?: number | null; recuperacao?: number | null; comentario?: string | null };
+  esforco?: number | null; comentario?: string | null };
 const campo = "h-11 w-full rounded-lg border border-line bg-bg px-3 text-center text-base font-semibold outline-none focus:border-lime-ink";
 
 export function RegistroTreino({ acao, escala, corrida, comEsforco, inicial }: {
@@ -12,13 +12,12 @@ export function RegistroTreino({ acao, escala, corrida, comEsforco, inicial }: {
 }) {
   const [estado, enviar, enviando] = useActionState(acao, {} as EstadoRegistro);
   const [esf, setEsf] = useState<number | null>(inicial?.esforco ?? null);
-  const [rec, setRec] = useState<number | null>(inicial?.recuperacao ?? null);
   const e = ESCALAS[escala];
   const valores = Array.from({ length: e.max - e.min + 1 }, (_, i) => e.min + i);
   const min = inicial?.min_reais != null ? `${Math.floor(inicial.min_reais)}:${String(Math.round((inicial.min_reais % 1) * 60)).padStart(2, "0")}` : "";
   return (
     <form action={enviar} className="flex flex-col gap-4 rounded-[20px] bg-surface p-5">
-      <h2 className="thz-title text-[22px]">{inicial ? "Seu registro" : comEsforco ? "Finalizar treino" : "Como você está hoje?"}</h2>
+      <h2 className="thz-title text-[22px]">{inicial ? "Seu registro" : comEsforco ? "Finalizar treino" : "Observações do dia"}</h2>
       {corrida && (
         <div className="grid grid-cols-2 gap-3">
           {[["km_real", "Km real", inicial?.km_real], ["min_reais", "Tempo (min ou mm:ss)", min], ["fc_media", "FC média", inicial?.fc_media], ["fc_pico", "FC pico", inicial?.fc_pico]].map(([n, l, v]) => (
@@ -45,16 +44,6 @@ export function RegistroTreino({ acao, escala, corrida, comEsforco, inicial }: {
           {escala === "borg20" && <p className="text-xs text-sub">Registre cerca de 30 min após terminar.</p>}
         </fieldset>
       )}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold">Recuperação (1 = ruim · 5 = ótima)</legend>
-        <input type="hidden" name="recuperacao" value={rec ?? ""} />
-        <div className="grid grid-cols-5 gap-1.5">
-          {[1, 2, 3, 4, 5].map((v) => (
-            <button key={v} type="button" aria-pressed={rec === v} onClick={() => setRec(v)}
-              className={`thz-num h-10 rounded-lg text-base ${rec === v ? "bg-lime text-on-accent" : "bg-raised"}`}>{v}</button>
-          ))}
-        </div>
-      </fieldset>
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium text-sub">Observações</span>
         <textarea name="comentario" rows={2} defaultValue={inicial?.comentario ?? ""} className="rounded-lg border border-line bg-bg p-3 text-[15px] outline-none focus:border-lime-ink" />

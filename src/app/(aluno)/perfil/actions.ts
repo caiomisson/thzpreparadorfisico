@@ -2,6 +2,8 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAluno } from "@/lib/auth";
 
 async function usuario() {
   const supabase = await createClient();
@@ -36,4 +38,11 @@ export async function salvarMeta(form: FormData) {
   await supabase.from("metas").insert({ aluno_id: id, titulo, data, tipo });
   revalidatePath("/perfil");
   revalidatePath("/inicio");
+}
+
+/** Troca o link secreto do calendário (o antigo deixa de funcionar). */
+export async function novoLinkCalendario() {
+  const { perfil } = await requireAluno();
+  await createAdminClient().from("profiles").update({ calendario_token: crypto.randomUUID() }).eq("id", perfil.id);
+  revalidatePath("/perfil");
 }

@@ -1,8 +1,9 @@
-import { CalendarSync, Flag, LinkHorizontal, LogOut } from "lucide-react";
-import { cookies } from "next/headers";
+import { Flag, LinkHorizontal, LogOut } from "lucide-react";
+import { cookies, headers } from "next/headers";
 import { idade, requireAluno } from "@/lib/auth";
 import { Card, PageTitle, Tag, type Modalidade } from "@/components/ui";
-import { registrarPeso, salvarMeta } from "./actions";
+import { novoLinkCalendario, registrarPeso, salvarMeta } from "./actions";
+import { CalendarioCelular } from "./calendario";
 import { TemaToggle } from "./tema-toggle";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -21,6 +22,8 @@ export default async function Perfil() {
   ]);
   const tema = (await cookies()).get("thz-tema")?.value === "escuro" ? "escuro" : perfil.tema;
   const linha = "flex items-center gap-3 border-b border-line py-3";
+  const h = await headers();
+  const icsUrl = `https://${h.get("host")}/api/calendario/${perfil.calendario_token}.ics`;
 
   return (
     <>
@@ -81,7 +84,7 @@ export default async function Perfil() {
 
       <Card className="py-1">
         <div className="pt-3"><span className="thz-overline">Calendário e conexões</span></div>
-        <div className={linha}><CalendarSync size={18} aria-hidden /><span className="flex-1 text-sm">Calendário do celular (.ics)</span><span className="text-xs text-sub">Etapa 5</span></div>
+        <CalendarioCelular https={icsUrl} novoLink={novoLinkCalendario} />
         <div className={linha}><LinkHorizontal size={18} aria-hidden /><span className="flex-1 text-sm">Strava</span><span className="text-xs text-sub">Em breve</span></div>
         <div className="flex items-center gap-3 py-3"><LinkHorizontal size={18} aria-hidden /><span className="flex-1 text-sm">Garmin</span><span className="text-xs text-sub">Em breve</span></div>
       </Card>

@@ -22,7 +22,7 @@ export async function registrarTreino(treinoId: string, _: EstadoRegistro, f: Fo
     fc_media: n("fc_media"), fc_pico: n("fc_pico"),
     esforco, escala: esforco == null ? null : p?.escala_esforco ?? "pse10",
     pse: esforco != null && p?.escala_esforco !== "borg20" ? esforco : null,
-    recuperacao: n("recuperacao"), comentario: String(f.get("comentario") ?? "").trim() || null,
+    comentario: String(f.get("comentario") ?? "").trim() || null,
   }, { onConflict: "treino_id" });
   if (error) return { erro: "Não foi possível salvar. Confira os valores." };
   if (n("km_real")) {

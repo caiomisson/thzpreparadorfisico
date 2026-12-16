@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,13 +17,16 @@ export type Perfil = {
   calendario_token: string;
 };
 
-export async function getSessao() {
+/** Usuário logado + perfil. Uma consulta por requisição (cache), mesmo com layout e página chamando. */
+export const getSessao = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return { supabase, user: null, perfil: null as Perfil | null };
-  const { data: perfil } = await supabase.from("profiles").select("*").eq("id", data.user.id).single();
-  return { supabase, user: data.user, perfil: (perfil as Perfil) ?? null };
-}
+  // getClaims valida o token sem ir ao servidor de Auth quando as chaves são assimétricas
+  const { data } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return { supabase, user: null, perfil: null as Perfil | null };
+  const { data: perfil } = await supabase.from("profiles").select("*").eq("id", id).single();
+  return { supabase, user: { id, email: (data.claims.email as string | undefined) ?? null }, perfil: (perfil as Perfil) ?? null };
+});
 
 export async function requireAluno() {
   const s = await getSessao();
